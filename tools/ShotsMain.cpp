@@ -1,5 +1,5 @@
 /*
-    BeatBridge — tools/ShotsMain.cpp
+    BeatBridge - tools/ShotsMain.cpp
 
     Renders the *real* editor component into PNG files, one per UI state, so the
     README and the docs show the actual plugin rather than a mockup.
@@ -11,7 +11,7 @@
     On Linux this needs a display for JUCE's GUI init, so run it under xvfb:
         xvfb-run -a ./BeatBridgeShots --out docs/screenshots
 
-    MIT license — see LICENSE.
+    MIT license - see LICENSE.
 */
 
 #include <juce_gui_basics/juce_gui_basics.h>

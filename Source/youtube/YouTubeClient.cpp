@@ -1,6 +1,6 @@
 /*
-    BeatBridge — youtube/YouTubeClient.cpp
-    MIT license — see LICENSE.
+    BeatBridge - youtube/YouTubeClient.cpp
+    MIT license - see LICENSE.
 */
 
 #include "youtube/YouTubeClient.h"

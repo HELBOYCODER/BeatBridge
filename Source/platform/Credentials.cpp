@@ -1,6 +1,6 @@
 /*
-    BeatBridge — platform/Credentials.cpp
-    MIT license — see LICENSE.
+    BeatBridge - platform/Credentials.cpp
+    MIT license - see LICENSE.
 */
 
 #include "platform/Credentials.h"

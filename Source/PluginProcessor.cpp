@@ -1,6 +1,6 @@
 /*
-    BeatBridge — PluginProcessor.cpp
-    MIT license — see LICENSE.
+    BeatBridge - PluginProcessor.cpp
+    MIT license - see LICENSE.
 */
 
 #include "PluginProcessor.h"
@@ -8,6 +8,7 @@
 #include <juce_events/juce_events.h>
 
 #include "PluginEditor.h"
+#include "ui/Theme.h"
 #include "platform/Credentials.h"
 #include "render/CoverArt.h"
 #include "render/Ffmpeg.h"
@@ -49,7 +50,7 @@ public:
 
     void run() override
     {
-        owner.setStatusText ("Waiting for the browser…");
+        owner.setStatusText ("Waiting for the browser...");
         const auto error = owner.youtube().signIn();
 
         if (error.isNotEmpty())
@@ -129,7 +130,7 @@ bool BeatBridgeProcessor::startRecording()
     if (capture.start (target, captureSampleFormat))
     {
         setStage (Stage::recording);
-        setStatusText ("Listening to the master bus…");
+        setStatusText ("Listening to the master bus...");
         return true;
     }
 
@@ -144,7 +145,7 @@ void BeatBridgeProcessor::stopRecording()
         return;
 
     setStage (Stage::analysing);
-    setStatusText ("Reading tempo and key…");
+    setStatusText ("Reading tempo and key...");
 
     capture.stopAndFinish();
 
@@ -158,8 +159,8 @@ void BeatBridgeProcessor::stopRecording()
     }
 
     setStage (Stage::review);
-    setStatusText (result.hasBeat ? "Captured — check the title and tags, then post."
-                                  : "Captured — tempo/key could not be read confidently, type them if you know them.");
+    setStatusText (result.hasBeat ? "Captured - check the title and tags, then post."
+                                  : "Captured - tempo/key could not be read confidently, type them if you know them.");
 }
 
 void BeatBridgeProcessor::cancelRecording()
@@ -346,7 +347,7 @@ void BeatBridgeProcessor::renderVideo (bool thenUpload)
     if (! capture.getFile().existsAsFile())
     {
         setStage (Stage::failed);
-        setStatusText ("Record the beat first — there is no audio to render.");
+        setStatusText ("Record the beat first - there is no audio to render.");
         return;
     }
 
@@ -390,7 +391,7 @@ void BeatBridgeProcessor::runPipeline (bool upload)
     if (! cover.existsAsFile())
     {
         cover = appDataFolder().getChildFile ("cover-" + stamp + ".png");
-        CoverArt::render (cover, metadata.title, analysis.bpmText(), analysis.keyText());
+        CoverArt::render (cover, theme::utf8 (metadata.title), analysis.bpmText(), analysis.keyText());
     }
 
     if (jobCancel.load())
@@ -401,7 +402,7 @@ void BeatBridgeProcessor::runPipeline (bool upload)
     }
 
     // 2) ffmpeg.
-    setStatusText ("Rendering the 1080x1920 video…");
+    setStatusText ("Rendering the 1080x1920 video...");
 
     VideoRenderOptions opts;
     opts.ffmpegPath = getFfmpegPath().existsAsFile() ? getFfmpegPath().getFullPathName().toStdString()
@@ -434,7 +435,7 @@ void BeatBridgeProcessor::runPipeline (bool upload)
     if (jobCancel.load())
     {
         setStage (Stage::review);
-        setStatusText ("Cancelled after the render — the video file is kept.");
+        setStatusText ("Cancelled after the render - the video file is kept.");
         return;
     }
 
@@ -448,7 +449,7 @@ void BeatBridgeProcessor::runPipeline (bool upload)
 
     // 3) YouTube.
     setStage (Stage::uploading);
-    setStatusText ("Uploading to YouTube…");
+    setStatusText ("Uploading to YouTube...");
 
     juce::StringArray tagList;
     tagList.addTokens (metadata.tags, ",", "");

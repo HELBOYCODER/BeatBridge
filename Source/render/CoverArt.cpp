@@ -1,6 +1,6 @@
 /*
-    BeatBridge — render/CoverArt.cpp
-    MIT license — see LICENSE.
+    BeatBridge - render/CoverArt.cpp
+    MIT license - see LICENSE.
 */
 
 #include "render/CoverArt.h"
@@ -72,7 +72,7 @@ juce::Image CoverArt::render (const juce::File& destination,
             juce::String line = bpmText;
 
             if (keyText.isNotEmpty())
-                line += (line.isEmpty() ? "" : "   ·   ") + keyText;
+                line += (line.isEmpty() ? "" : "   /   ") + keyText;
 
             auto chipArea = textArea.withY (captionArea.getY() - titleSize * 1.05f)
                                    .withHeight (titleSize * 0.8f);

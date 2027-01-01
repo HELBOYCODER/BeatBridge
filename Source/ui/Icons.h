@@ -92,10 +92,13 @@ inline void draw (juce::Graphics& g, Icon icon, juce::Rectangle<float> area, juc
             break;
 
         case Icon::community:
-            p.addArc (x + s * 0.18f, y + s * 0.18f, s * 0.64f, s * 0.64f, juce::MathConstants<float>::pi, juce::MathConstants<float>::twoPi * 0.98f, true);
-            g.setColour (colour);
-            g.fillRoundedRectangle (x + s * 0.12f, y + s * 0.46f, s * 0.14f, s * 0.24f, s * 0.06f);
-            g.fillRoundedRectangle (x + s * 0.74f, y + s * 0.46f, s * 0.14f, s * 0.24f, s * 0.06f);
+            // Headphones.
+            p.addArc (x + s * 0.16f, y + s * 0.16f, s * 0.68f, s * 0.68f,
+                      juce::MathConstants<float>::pi * 1.02f, juce::MathConstants<float>::pi * 1.98f, true);
+            stroke (g, p, colour, strokeWidth);
+            p.clear();
+            p.addRoundedRectangle (x + s * 0.14f, y + s * 0.46f, s * 0.16f, s * 0.28f, s * 0.07f);
+            p.addRoundedRectangle (x + s * 0.70f, y + s * 0.46f, s * 0.16f, s * 0.28f, s * 0.07f);
             stroke (g, p, colour, strokeWidth);
             break;
 
@@ -111,15 +114,15 @@ inline void draw (juce::Graphics& g, Icon icon, juce::Rectangle<float> area, juc
         case Icon::settings:
         {
             p.addEllipse (x + s * 0.38f, y + s * 0.38f, s * 0.24f, s * 0.24f);
-            for (int i = 0; i < 8; ++i)
+            for (int i = 0; i < 6; ++i)
             {
-                const float ang = (float) i * juce::MathConstants<float>::twoPi / 8.0f;
+                const float ang = (float) i * juce::MathConstants<float>::twoPi / 6.0f;
                 const juce::Point<float> dir (std::cos (ang), std::sin (ang));
                 const auto c = a.getCentre();
-                p.startNewSubPath (c + dir * (s * 0.30f));
-                p.lineTo (c + dir * (s * 0.42f));
+                p.startNewSubPath (c + dir * (s * 0.31f));
+                p.lineTo (c + dir * (s * 0.44f));
             }
-            stroke (g, p, colour, strokeWidth * 0.9f);
+            stroke (g, p, colour, strokeWidth * 1.5f);
             break;
         }
 
@@ -133,10 +136,14 @@ inline void draw (juce::Graphics& g, Icon icon, juce::Rectangle<float> area, juc
             break;
 
         case Icon::microphone:
-            p.addRoundedRectangle (x + s * 0.38f, y + s * 0.14f, s * 0.24f, s * 0.4f, s * 0.12f);
-            p.addArc (x + s * 0.28f, y + s * 0.34f, s * 0.44f, s * 0.4f, 0.0f, juce::MathConstants<float>::pi, true);
-            p.startNewSubPath (x + s * 0.5f, y + s * 0.75f);
+            // Capsule + basket + stand.
+            p.addRoundedRectangle (x + s * 0.39f, y + s * 0.12f, s * 0.22f, s * 0.42f, s * 0.11f);
+            p.addArc (x + s * 0.28f, y + s * 0.30f, s * 0.44f, s * 0.42f,
+                      0.0f, juce::MathConstants<float>::pi, true);
+            p.startNewSubPath (x + s * 0.5f, y + s * 0.72f);
             p.lineTo (x + s * 0.5f, y + s * 0.88f);
+            p.startNewSubPath (x + s * 0.36f, y + s * 0.88f);
+            p.lineTo (x + s * 0.64f, y + s * 0.88f);
             stroke (g, p, colour, strokeWidth);
             break;
 

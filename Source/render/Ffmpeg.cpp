@@ -1,6 +1,6 @@
 /*
-    BeatBridge — render/Ffmpeg.cpp
-    MIT license — see LICENSE.
+    BeatBridge - render/Ffmpeg.cpp
+    MIT license - see LICENSE.
 */
 
 #include "render/Ffmpeg.h"

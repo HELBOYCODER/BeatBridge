@@ -1,6 +1,6 @@
 /*
-    BeatBridge — ffmpeg argument builder.
-    MIT license — see LICENSE.
+    BeatBridge - ffmpeg argument builder.
+    MIT license - see LICENSE.
 */
 
 #include "render/FfmpegArgs.h"

@@ -1,6 +1,6 @@
 /*
-    BeatBridge — Widgets.cpp
-    MIT license — see LICENSE.
+    BeatBridge - Widgets.cpp
+    MIT license - see LICENSE.
 */
 
 #include "ui/Widgets.h"
@@ -563,6 +563,9 @@ void LiveWaveform::paint (juce::Graphics& g)
         if (! recording)
             v *= 0.92f;
 
+        if (v < 0.004f)
+            continue;
+
         const float h = juce::jmax (2.0f, v * r.getHeight());
         const auto barR = juce::Rectangle<float> (r.getX() + barW * (float) i + barW * 0.22f,
                                                  r.getCentreY() - h * 0.5f,
@@ -621,7 +624,7 @@ void ThumbView::paint (juce::Graphics& g)
         }
     }
 
-    if (caption.isNotEmpty())
+    if (caption.isNotEmpty() && ! image.isValid())
     {
         auto textR = r.reduced (juce::jmax (8.0f, r.getWidth() * 0.07f));
         const float textH = juce::jlimit (18.0f, 40.0f, r.getWidth() * 0.12f);
@@ -657,6 +660,7 @@ void styleEditor (juce::TextEditor& ed, float height, bool multiline)
     ed.setMultiLine (multiline, multiline);
     ed.setReturnKeyStartsNewLine (multiline);
     ed.setJustification (juce::Justification::centredLeft);
+    ed.setCaretPosition (0);
 }
 
 } // namespace bb::ui

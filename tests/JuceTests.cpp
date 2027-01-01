@@ -1,5 +1,5 @@
 /*
-    BeatBridge — tests/JuceTests.cpp
+    BeatBridge - tests/JuceTests.cpp
 
     End-to-end tests for everything the plugin actually does, using the real
     classes (not re-implementations):
@@ -14,7 +14,7 @@
 
     Run:  ./BeatBridgeTests          (needs ffmpeg + ffprobe on PATH)
 
-    MIT license — see LICENSE.
+    MIT license - see LICENSE.
 */
 
 #include <juce_audio_formats/juce_audio_formats.h>

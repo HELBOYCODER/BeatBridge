@@ -11,8 +11,16 @@
 #include <BinaryData.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include <string>
+
 namespace bb::theme
 {
+/** std::string (UTF-8) to juce::String without mangling non-ASCII text. */
+inline juce::String utf8 (const std::string& text)
+{
+    return juce::String::fromUTF8 (text.c_str(), (int) text.size());
+}
+
 //==============================================================================
 // Surfaces. The panel is a stack of near-black neutrals, not pure black.
 inline const juce::Colour windowBg      { 0xff17181b };
