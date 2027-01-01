@@ -63,9 +63,19 @@ void writePng (const juce::Image& image, const juce::File& file)
 }
 } // namespace
 
+static void step (const char* what)
+{
+    std::printf ("[shots] %s\n", what);
+    std::fflush (stdout);
+}
+
 int main (int argc, char* argv[])
 {
+    step ("starting JUCE GUI");
+
     juce::ScopedJuceInitialiser_GUI juceInit;
+
+    step ("JUCE GUI ready");
 
     juce::File outDir ("docs/screenshots");
 
@@ -86,7 +96,10 @@ int main (int argc, char* argv[])
         outDir = juce::File::getCurrentWorkingDirectory().getChildFile (path);
 
     bb::BeatBridgeProcessor proc;
+    step ("processor created");
+
     proc.prepareToPlay (48000.0, 512);
+    step ("processor prepared");
 
     // A representative "captured beat": 128 BPM, F# minor, 34 s.
     bb::AnalysisResult analysis;
@@ -108,12 +121,17 @@ int main (int argc, char* argv[])
     proc.setTitle ({}); // the generator fills in "[FREE] Dark Trap Type Beat | HELBOY | 2027"
 
     bb::BeatBridgeEditor editor (proc);
+    step ("editor constructed");
+
     editor.setSize (bb::theme::defaultWidth, bb::theme::defaultHeight);
+    step ("editor sized");
 
     juce::MessageManager::getInstance()->runDispatchLoopUntil (60);
+    step ("dispatch loop settled");
 
     for (const auto& spec : kStates)
     {
+        step (spec.id);
         editor.harnessShowState (spec.id);
         juce::MessageManager::getInstance()->runDispatchLoopUntil (80);
 
