@@ -108,7 +108,7 @@ jobs:
           if (-not $exe)  { throw "Standalone exe not found" }
           Copy-Item -Recurse -Force $vst3.FullName dist/
           Copy-Item -Force $exe.FullName dist/
-          Copy-Item -Force README.md LICENSE dist/
+          Copy-Item -Path README.md,LICENSE -Destination dist -Force
           Compress-Archive -Path dist/* -DestinationPath BeatBridge-Windows-VST3.zip -Force
           Get-ChildItem dist -Recurse | Select-Object FullName, Length
 

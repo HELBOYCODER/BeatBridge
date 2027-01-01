@@ -194,7 +194,7 @@ bool removeToken (const juce::String& service)
 
    #else
     auto map = readLinuxTokens();
-    map.remove (target);
+    map.remove (juce::StringRef (target));
     writeLinuxTokens (map);
     return true;
    #endif
