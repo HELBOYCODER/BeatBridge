@@ -627,7 +627,7 @@ void ThumbView::paint (juce::Graphics& g)
     if (badge)
     {
         const float d = juce::jmax (16.0f, r.getWidth() * 0.18f);
-        const auto circle = juce::Rectangle<float> (r.getRight() - d - 6.0f, r.getBottom() - d - 6.0f, d, d);
+        const auto circle = juce::Rectangle<float> (r.getRight() - d - 6.0f, r.getY() + 6.0f, d, d);
         g.setColour (theme::windowBg);
         g.fillEllipse (circle.expanded (2.0f));
         g.setColour (theme::textPrimary);
