@@ -94,7 +94,7 @@ inline void draw (juce::Graphics& g, Icon icon, juce::Rectangle<float> area, juc
         case Icon::community:
             // Headphones.
             p.addCentredArc (a.getCentreX(), a.getCentreY(), s * 0.32f, s * 0.32f, 0.0f,
-                             juce::MathConstants<float>::pi * 1.05f, juce::MathConstants<float>::pi * 1.95f, true);
+                             juce::MathConstants<float>::pi, juce::MathConstants<float>::twoPi, true);
             p.addRoundedRectangle (x + s * 0.14f, y + s * 0.48f, s * 0.15f, s * 0.26f, s * 0.07f);
             p.addRoundedRectangle (x + s * 0.71f, y + s * 0.48f, s * 0.15f, s * 0.26f, s * 0.07f);
             stroke (g, p, colour, strokeWidth);
@@ -110,19 +110,18 @@ inline void draw (juce::Graphics& g, Icon icon, juce::Rectangle<float> area, juc
             break;
 
         case Icon::settings:
-        {
-            p.addEllipse (x + s * 0.38f, y + s * 0.38f, s * 0.24f, s * 0.24f);
-            for (int i = 0; i < 6; ++i)
+            // Sliders: reads as "settings" at 20 px far better than a gear.
+            for (int i = 0; i < 3; ++i)
             {
-                const float ang = (float) i * juce::MathConstants<float>::twoPi / 6.0f;
-                const juce::Point<float> dir (std::cos (ang), std::sin (ang));
-                const auto c = a.getCentre();
-                p.startNewSubPath (c + dir * (s * 0.31f));
-                p.lineTo (c + dir * (s * 0.44f));
+                const float ly = y + s * (0.28f + 0.22f * (float) i);
+                p.startNewSubPath (x + s * 0.16f, ly);
+                p.lineTo (x + s * 0.84f, ly);
+
+                const float knobX = x + s * (i == 0 ? 0.62f : (i == 1 ? 0.36f : 0.56f));
+                p.addEllipse (knobX - s * 0.055f, ly - s * 0.055f, s * 0.11f, s * 0.11f);
             }
-            stroke (g, p, colour, strokeWidth * 1.5f);
+            stroke (g, p, colour, strokeWidth);
             break;
-        }
 
         case Icon::camera:
             p.addRoundedRectangle (x + s * 0.12f, y + s * 0.3f, s * 0.56f, s * 0.42f, s * 0.12f);
