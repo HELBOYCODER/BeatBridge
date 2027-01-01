@@ -762,6 +762,93 @@ void BeatBridgeEditor::updateFromProcessor()
 }
 
 //==============================================================================
+void BeatBridgeEditor::harnessShowState (const juce::String& name)
+{
+    popoverOpen = false;
+    popoverAnim.snap (0.0f);
+    recordAnim.snap (0.0f);
+
+    if (name == "popover" || name == "recording")
+    {
+        proc.harnessSetStage (name == "recording" ? BeatBridgeProcessor::Stage::recording
+                                                  : BeatBridgeProcessor::Stage::idle);
+
+        if (name == "popover")
+        {
+            popoverOpen = true;
+            popoverAnim.snap (1.0f);
+        }
+        else
+        {
+            recordAnim.snap (1.0f);
+            liveWave->clear();
+
+            for (int i = 0; i < 96; ++i)
+            {
+                const float wobble = 0.35f + 0.45f * std::sin ((float) i * 0.7f) + 0.18f * std::sin ((float) i * 2.3f);
+                liveWave->pushPeak (juce::jlimit (0.12f, 1.0f, wobble * (0.5f + 0.5f * std::sin ((float) i * 0.13f))));
+            }
+        }
+
+        setPage (Page::home);
+    }
+    else if (name == "home")
+    {
+        proc.harnessSetStage (BeatBridgeProcessor::Stage::idle);
+        setPage (Page::home);
+    }
+    else if (name == "review" || name == "post" || name == "posted")
+    {
+        const auto analysis = proc.getAnalysis();
+        const auto meta = proc.buildMetadata();
+
+        reviewThumb->setImage (CoverArt::render ({}, meta.title, analysis.bpmText(), analysis.keyText(), 540, 960));
+        reviewThumb->setCaption (meta.title, analysis.bpmText());
+        postedThumb->setImage (CoverArt::render ({}, meta.title, {}, {}, 360, 640));
+        postedThumb->setCaption ({}, {});
+
+        titleEditor->setText (proc.getTitle(), juce::dontSendNotification);
+        tagsEditor->setText (proc.getTags(), juce::dontSendNotification);
+        bpmEditor->setText (analysis.hasBeat ? juce::String ((int) std::lround (analysis.bpm)) : juce::String(),
+                            juce::dontSendNotification);
+
+        if (name == "review")
+        {
+            proc.harnessSetStage (BeatBridgeProcessor::Stage::review);
+            setPage (Page::review);
+        }
+        else if (name == "post")
+        {
+            proc.harnessSetStage (BeatBridgeProcessor::Stage::rendering);
+            progressLine->setProgress (-1.0);
+            setPage (Page::post);
+        }
+        else
+        {
+            proc.harnessSetStage (BeatBridgeProcessor::Stage::done);
+            progressLine->setProgress (1.0);
+            openResult->setText ("Open");
+            setPage (Page::posted);
+        }
+    }
+    else if (name == "settings")
+    {
+        proc.harnessSetStage (BeatBridgeProcessor::Stage::idle);
+        setPage (Page::settings);
+    }
+
+    pageFade.snap (1.0f);
+    lastStage = proc.getStage();
+    applyPageVisibility();
+    resized();
+
+    for (auto* c : pageControls)
+        c->setAlpha (1.0f);
+
+    repaint();
+}
+
+//==============================================================================
 void BeatBridgeEditor::startRecordingFromUi()
 {
     if (proc.startRecording())

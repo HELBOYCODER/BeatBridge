@@ -31,6 +31,11 @@ public:
     void resized() override;
     void timerCallback() override;
 
+    /** Screenshot / test harness: puts the real panel into a named state and
+        settles every animation so a snapshot shows the finished state.
+        Names: home, popover, recording, review, post, posted, settings. */
+    void harnessShowState (const juce::String& name);
+
 private:
     enum class Page { home, review, post, posted, settings };
 

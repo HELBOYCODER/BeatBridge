@@ -169,6 +169,33 @@ void BeatBridgeProcessor::cancelRecording()
     setStatusText ({});
 }
 
+double BeatBridgeProcessor::getRecordedSeconds() const
+{
+    if (harnessActive.load())
+        return harnessSeconds.load();
+
+    return capture.getSeconds();
+}
+
+float BeatBridgeProcessor::getMeterPeak() const
+{
+    if (harnessActive.load())
+        return harnessPeak.load();
+
+    return capture.getMeterPeak();
+}
+
+AnalysisResult BeatBridgeProcessor::getAnalysis() const
+{
+    if (harnessActive.load())
+    {
+        const juce::ScopedLock sl (harnessLock);
+        return harnessAnalysis;
+    }
+
+    return capture.getAnalysis();
+}
+
 std::vector<float> BeatBridgeProcessor::getCapturedWaveform (int buckets) const
 {
     std::vector<float> peaks ((size_t) juce::jmax (1, buckets), 0.0f);
@@ -613,6 +640,25 @@ void BeatBridgeProcessor::signInToYouTube()
 
     authThread = std::make_unique<AuthThread> (*this);
     authThread->startThread();
+}
+
+void BeatBridgeProcessor::harnessSetPreview (const AnalysisResult& analysis, double seconds, float peak)
+{
+    {
+        const juce::ScopedLock sl (harnessLock);
+        harnessAnalysis = analysis;
+    }
+
+    harnessSeconds.store (seconds);
+    harnessPeak.store (peak);
+    harnessActive.store (true);
+}
+
+void BeatBridgeProcessor::harnessClearPreview()
+{
+    harnessActive.store (false);
+    harnessSeconds.store (0.0);
+    harnessPeak.store (0.0f);
 }
 
 void BeatBridgeProcessor::signOutOfYouTube()

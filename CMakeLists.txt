@@ -12,6 +12,8 @@ endif()
 
 option(BEATBRIDGE_BUILD_PLUGIN "Build the VST3 / AU / Standalone plugin with JUCE" ON)
 option(BEATBRIDGE_BUILD_TESTS "Build the JUCE-free core tests" ON)
+option(BEATBRIDGE_BUILD_JUCE_TESTS "Build the end-to-end tests (needs ffmpeg)" OFF)
+option(BEATBRIDGE_BUILD_SHOTS "Build the screenshot tool that renders the real panel" OFF)
 
 # ---------------------------------------------------------------------------
 # Core (JUCE-free) tests: DSP, metadata, ffmpeg arguments.
@@ -84,7 +86,7 @@ juce_add_plugin(BeatBridge
     AU_MAIN_TYPE kAudioUnitType_Effect
     MICROPHONE_PERMISSION_ENABLED FALSE)
 
-target_sources(BeatBridge PRIVATE
+set(BEATBRIDGE_SOURCES
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
     Source/capture/WavCapture.cpp
@@ -96,6 +98,8 @@ target_sources(BeatBridge PRIVATE
     Source/platform/Credentials.cpp
     Source/youtube/YouTubeClient.cpp
     Source/ui/Widgets.cpp)
+
+target_sources(BeatBridge PRIVATE ${BEATBRIDGE_SOURCES})
 
 target_include_directories(BeatBridge PRIVATE Source)
 
@@ -128,4 +132,59 @@ endif()
 
 if (APPLE)
     target_link_libraries(BeatBridge PRIVATE "-framework Security" "-framework Foundation")
+endif()
+
+# ---------------------------------------------------------------------------
+# End-to-end tests: real processor, real capture, real ffmpeg render.
+# ---------------------------------------------------------------------------
+if (BEATBRIDGE_BUILD_JUCE_TESTS)
+    juce_add_console_app(BeatBridgeTests PRODUCT_NAME "BeatBridgeTests")
+
+    target_sources(BeatBridgeTests PRIVATE tests/JuceTests.cpp ${BEATBRIDGE_SOURCES})
+    target_include_directories(BeatBridgeTests PRIVATE Source)
+
+    target_compile_definitions(BeatBridgeTests PRIVATE
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JUCE_MODAL_LOOPS_PERMITTED=1
+        JUCE_STRICT_REFCOUNTEDPOINTER=1)
+
+    target_link_libraries(BeatBridgeTests PRIVATE
+        BeatBridgeBinaryData
+        juce::juce_audio_utils
+        juce::juce_dsp
+        juce::juce_gui_extra
+        juce::juce_cryptography)
+
+    if (WIN32)
+        target_link_libraries(BeatBridgeTests PRIVATE advapi32)
+    endif()
+
+    add_test(NAME juce-tests COMMAND BeatBridgeTests)
+endif()
+
+# ---------------------------------------------------------------------------
+# Screenshot tool: renders the real editor component to PNG (headless).
+# ---------------------------------------------------------------------------
+if (BEATBRIDGE_BUILD_SHOTS)
+    juce_add_console_app(BeatBridgeShots PRODUCT_NAME "BeatBridgeShots")
+
+    target_sources(BeatBridgeShots PRIVATE tools/ShotsMain.cpp ${BEATBRIDGE_SOURCES})
+    target_include_directories(BeatBridgeShots PRIVATE Source)
+
+    target_compile_definitions(BeatBridgeShots PRIVATE
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JUCE_MODAL_LOOPS_PERMITTED=1
+        JUCE_STRICT_REFCOUNTEDPOINTER=1)
+
+    target_link_libraries(BeatBridgeShots PRIVATE
+        BeatBridgeBinaryData
+        juce::juce_audio_utils
+        juce::juce_gui_extra
+        juce::juce_cryptography)
+
+    if (WIN32)
+        target_link_libraries(BeatBridgeShots PRIVATE advapi32)
+    endif()
 endif()

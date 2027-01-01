@@ -69,9 +69,9 @@ public:
 
     Stage getStage() const noexcept { return stage.load(); }
     void setStage (Stage s) { stage.store (s); }
-    double getRecordedSeconds() const { return capture.getSeconds(); }
-    float getMeterPeak() const { return capture.getMeterPeak(); }
-    bb::AnalysisResult getAnalysis() const { return capture.getAnalysis(); }
+    double getRecordedSeconds() const;
+    float getMeterPeak() const;
+    bb::AnalysisResult getAnalysis() const;
     juce::File getCapturedFile() const { return capture.getFile(); }
 
     /** Reads the captured WAV back as 12 peak buckets for the UI. */
@@ -126,6 +126,14 @@ public:
     void signOutOfYouTube();
 
     //==============================================================================
+    // Test / screenshot harness. Only the tooling in tools/ and tests/ calls these;
+    // the plugin itself never does, and with no harness data set they change nothing.
+    void harnessSetPreview (const AnalysisResult& analysis, double seconds, float peak);
+    void harnessClearPreview();
+    void harnessSetStage (Stage s) { stage.store (s); }
+    bool harnessHasPreview() const { return harnessActive.load(); }
+
+    //==============================================================================
     static const char* stageName (Stage s);
 
 private:
@@ -156,6 +164,12 @@ private:
     mutable std::unique_ptr<juce::PropertiesFile> settings;
     std::unique_ptr<juce::Thread> pipeline;
     std::unique_ptr<juce::Thread> authThread;
+
+    std::atomic<bool> harnessActive { false };
+    std::atomic<double> harnessSeconds { 0.0 };
+    std::atomic<float> harnessPeak { 0.0f };
+    mutable juce::CriticalSection harnessLock;
+    AnalysisResult harnessAnalysis;
 
     double lastSampleRate = 48000.0;
     int lastBlockSize = 512;

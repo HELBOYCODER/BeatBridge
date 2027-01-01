@@ -26,6 +26,63 @@ jobs:
       - name: Run unit tests
         run: ctest --test-dir build --output-on-failure -C Release
 
+  end-to-end:
+    name: End-to-end tests (capture, PKCE, ffmpeg render)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg \
+            libasound2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev \
+            libxcursor-dev libxcomposite-dev libfreetype-dev libfontconfig1-dev \
+            libglu1-mesa-dev ninja-build xvfb
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBEATBRIDGE_BUILD_JUCE_TESTS=ON
+
+      - name: Build tests
+        run: cmake --build build --target BeatBridgeTests --parallel 4
+
+      - name: Run end-to-end tests
+        run: xvfb-run -a ./build/BeatBridgeTests_artefacts/Release/BeatBridgeTests || xvfb-run -a ./build/BeatBridgeTests_artefacts/BeatBridgeTests
+
+  screenshots:
+    name: Real UI screenshots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev \
+            libxcursor-dev libxcomposite-dev libfreetype-dev libfontconfig1-dev \
+            libglu1-mesa-dev ninja-build xvfb
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBEATBRIDGE_BUILD_SHOTS=ON
+
+      - name: Build screenshot tool
+        run: cmake --build build --target BeatBridgeShots --parallel 4
+
+      - name: Render the real panel
+        run: |
+          mkdir -p docs/screenshots
+          xvfb-run -a ./build/BeatBridgeShots_artefacts/Release/BeatBridgeShots --out docs/screenshots \
+            || xvfb-run -a ./build/BeatBridgeShots_artefacts/BeatBridgeShots --out docs/screenshots
+          ls -la docs/screenshots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BeatBridge-screenshots
+          path: docs/screenshots/*.png
+          if-no-files-found: error
+
   windows:
     name: Windows VST3 + Standalone
     runs-on: windows-latest
@@ -33,7 +90,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Configure
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+        run: cmake -S . -B build -A x64
 
       - name: Build
         run: cmake --build build --config Release --parallel 4
@@ -44,10 +101,13 @@ jobs:
       - name: Package VST3 + Standalone
         shell: pwsh
         run: |
-          $art = "build/BeatBridge_artefacts/Release"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item -Recurse -Force "$art/VST3/BeatBridge.vst3" dist/
-          Copy-Item -Force "$art/Standalone/BeatBridge.exe" dist/
+          $vst3 = Get-ChildItem -Path build -Recurse -Filter "BeatBridge.vst3" -Directory | Select-Object -First 1
+          $exe  = Get-ChildItem -Path build -Recurse -Filter "BeatBridge.exe" -File | Select-Object -First 1
+          if (-not $vst3) { throw "VST3 bundle not found" }
+          if (-not $exe)  { throw "Standalone exe not found" }
+          Copy-Item -Recurse -Force $vst3.FullName dist/
+          Copy-Item -Force $exe.FullName dist/
           Copy-Item -Force README.md LICENSE dist/
           Compress-Archive -Path dist/* -DestinationPath BeatBridge-Windows-VST3.zip -Force
           Get-ChildItem dist -Recurse | Select-Object FullName, Length
@@ -98,8 +158,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libasound2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev \
-            libxcursor-dev libxcomposite-dev libfreetype-dev libcurl4-openssl-dev \
-            libwebkit2gtk-4.1-dev libglu1-mesa-dev ninja-build
+            libxcursor-dev libxcomposite-dev libfreetype-dev libfontconfig1-dev \
+            libglu1-mesa-dev ninja-build xvfb
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -110,11 +170,20 @@ jobs:
       - name: Core tests
         run: ctest --test-dir build --output-on-failure
 
+      - name: Smoke-test the real Standalone under Xvfb
+        run: |
+          set +e
+          xvfb-run -a timeout 12 ./build/BeatBridge_artefacts/Release/Standalone/BeatBridge
+          code=$?
+          echo "standalone exit: $code"
+          # 124 means it was still running when the timeout hit: the UI opened.
+          test "$code" -eq 124 -o "$code" -eq 0
+
       - name: Package
         run: |
           mkdir -p dist
-          cp -R build/BeatBridge_artefacts/Release/VST3/BeatBridge.vst3 dist/ || cp -R build/BeatBridge_artefacts/VST3/BeatBridge.vst3 dist/
-          cp build/BeatBridge_artefacts/Release/Standalone/BeatBridge dist/ || cp build/BeatBridge_artefacts/Standalone/BeatBridge dist/
+          cp -R build/BeatBridge_artefacts/Release/VST3/BeatBridge.vst3 dist/
+          cp build/BeatBridge_artefacts/Release/Standalone/BeatBridge dist/
           tar -czf BeatBridge-Linux.tar.gz dist
 
       - uses: actions/upload-artifact@v4

@@ -522,6 +522,60 @@ juce::String YouTubeClient::videoUrl (const juce::String& videoId)
     return "https://youtu.be/" + videoId;
 }
 
+juce::String YouTubeClient::makePkceVerifier()
+{
+    return randomVerifier();
+}
+
+juce::String YouTubeClient::makePkceChallenge (const juce::String& verifier)
+{
+    return pkceChallenge (verifier);
+}
+
+juce::String YouTubeClient::contentRange (juce::int64 offset, juce::int64 chunkLength, juce::int64 total)
+{
+    if (chunkLength <= 0 || total <= 0 || offset < 0 || offset >= total)
+        return "bytes */" + juce::String (total);
+
+    const auto last = juce::jmin (offset + chunkLength - 1, total - 1);
+    return "bytes " + juce::String (offset) + "-" + juce::String (last) + "/" + juce::String (total);
+}
+
+juce::String YouTubeClient::harnessLoopbackRoundTrip (const juce::String& fakeCode, int timeoutMs)
+{
+    if (! startListener())
+        return {};
+
+    const int port = listenerPort.load();
+
+    {
+        juce::StreamingSocket client;
+
+        if (client.connect ("127.0.0.1", port, 2000))
+        {
+            const auto request = "GET /?code=" + fakeCode + "&state=test HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n";
+            client.write (request.toRawUTF8(), (int) request.getNumBytesAsUTF8());
+
+            char buffer[2048] = {};
+            client.waitUntilReady (true, 1500);
+            client.read (buffer, (int) sizeof (buffer) - 1, false);
+            client.close();
+        }
+    }
+
+    for (int i = 0; i < timeoutMs / 20 && ! authCodeReceived.load(); ++i)
+        juce::Thread::sleep (20);
+
+    juce::String captured;
+    {
+        const juce::ScopedLock sl (authLock);
+        captured = authCode;
+    }
+
+    stopListener();
+    return captured;
+}
+
 juce::String YouTubeClient::upload (const juce::File& video,
                                     const juce::String& title,
                                     const juce::String& description,

@@ -60,6 +60,17 @@ public:
     /** URL of an uploaded video. */
     static juce::String videoUrl (const juce::String& videoId);
 
+    //==============================================================================
+    // Test hooks (used by tests/JuceTests.cpp). They exercise the same code the
+    // sign-in flow uses, without touching Google.
+    static juce::String makePkceVerifier();
+    static juce::String makePkceChallenge (const juce::String& verifier);
+    static juce::String contentRange (juce::int64 offset, juce::int64 chunkLength, juce::int64 total);
+
+    /** Starts the loopback listener, feeds it one fake redirect, returns the code
+        it captured (empty when nothing arrived in time). */
+    juce::String harnessLoopbackRoundTrip (const juce::String& fakeCode, int timeoutMs = 5000);
+
 private:
     void run() override;
 
