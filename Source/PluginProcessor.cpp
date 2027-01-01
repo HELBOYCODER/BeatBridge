@@ -318,11 +318,11 @@ int BeatBridgeProcessor::getBpmOverride() const
 BeatMetadata BeatBridgeProcessor::buildMetadata() const
 {
     MetadataInput in;
-    in.userTitle = getTitle();
-    in.artistName = getArtist();
-    in.genre = getGenre();
-    in.mood = getMood();
-    in.extraTags = getTags();
+    in.userTitle = getTitle().toStdString();
+    in.artistName = getArtist().toStdString();
+    in.genre = getGenre().toStdString();
+    in.mood = getMood().toStdString();
+    in.extraTags = getTags().toStdString();
     in.analysis = capture.getAnalysis();
 
     const int bpm = getBpmOverride();
@@ -532,7 +532,7 @@ juce::File BeatBridgeProcessor::getCapturesFolder() const
     return dir;
 }
 
-void BeatBridgeProcessor::loadSettings() const
+void BeatBridgeProcessor::loadSettings()
 {
     juce::PropertiesFile::Options options;
     options.applicationName = "BeatBridge";
@@ -571,7 +571,7 @@ void BeatBridgeProcessor::saveSettings()
 juce::PropertiesFile& BeatBridgeProcessor::getSettings() const
 {
     if (settings == nullptr)
-        loadSettings();
+        const_cast<BeatBridgeProcessor*> (this)->loadSettings();
 
     return *settings;
 }
