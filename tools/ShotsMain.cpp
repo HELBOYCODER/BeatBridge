@@ -80,7 +80,7 @@ int main (int argc, char* argv[])
     if (outDir.getFullPathName().isEmpty())
         outDir = juce::File::getCurrentWorkingDirectory();
 
-    if (! outDir.isAbsolute())
+    if (! outDir.isAbsolutePath())
         outDir = juce::File::getCurrentWorkingDirectory().getChildFile (outDir.getFullPathName());
 
     bb::BeatBridgeProcessor proc;

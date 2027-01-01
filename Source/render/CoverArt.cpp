@@ -54,7 +54,7 @@ juce::Image CoverArt::render (const juce::File& destination,
 
         juce::AttributedString caption;
         caption.setJustification (juce::Justification::centredLeft);
-        caption.setWordWrap (juce::Justification::centredLeft, (int) textArea.getWidth());
+        caption.setWordWrap (juce::AttributedString::byWord);
         caption.append (title.isNotEmpty() ? title : juce::String ("Type Beat"),
                         theme::fonts::get (titleSize, theme::fonts::Weight::bold),
                         juce::Colours::white);

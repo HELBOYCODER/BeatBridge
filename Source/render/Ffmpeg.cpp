@@ -123,7 +123,7 @@ bool Ffmpeg::render (const VideoRenderOptions& options,
     progressFile.deleteFile();
 
     VideoRenderOptions opts = options;
-    opts.progressPath = progressFile.getFullPathName();
+    opts.progressPath = progressFile.getFullPathName().toStdString();
     opts.ffmpegPath.clear(); // not part of the argument list
 
     auto args = buildFfmpegArgs (opts);
