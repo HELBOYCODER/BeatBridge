@@ -133,6 +133,7 @@ public:
     DestinationCard (icons::Icon icon, const juce::String& title, const juce::String& subtitle);
 
     void setSelected (bool s) { selected = s; repaint(); }
+    bool isSelected() const noexcept { return selected; }
     void setBadge (const juce::String& text) { badge = text; repaint(); }
 
     void paint (juce::Graphics&) override;

@@ -50,13 +50,13 @@ public:
     void run() override
     {
         owner.setStatusText ("Waiting for the browser…");
-        const auto error = owner.youTube().signIn();
+        const auto error = owner.youtube().signIn();
 
         if (error.isNotEmpty())
             owner.setStatusText (error);
         else
-            owner.setStatusText ("Connected to " + (owner.youTube().getChannelTitle().isNotEmpty()
-                                                        ? owner.youTube().getChannelTitle()
+            owner.setStatusText ("Connected to " + (owner.youtube().getChannelTitle().isNotEmpty()
+                                                        ? owner.youtube().getChannelTitle()
                                                         : juce::String ("YouTube")));
     }
 
@@ -532,7 +532,7 @@ juce::File BeatBridgeProcessor::getCapturesFolder() const
     return dir;
 }
 
-void BeatBridgeProcessor::loadSettings()
+void BeatBridgeProcessor::loadSettings() const
 {
     juce::PropertiesFile::Options options;
     options.applicationName = "BeatBridge";

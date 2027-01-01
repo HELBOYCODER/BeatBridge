@@ -137,7 +137,7 @@ public:
     static const char* stageName (Stage s);
 
 private:
-    void loadSettings();
+    void loadSettings() const;
     void runPipeline (bool upload);
 
     friend class PipelineThread;

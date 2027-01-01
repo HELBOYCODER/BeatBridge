@@ -151,7 +151,8 @@ BeatBridgeEditor::BeatBridgeEditor (BeatBridgeProcessor& p)
     cardYouTube->onClick = [this] { cardYouTube->setSelected (true); cardDownload->setSelected (false); repaint(); };
     cardDownload->onClick = [this] { cardDownload->setSelected (true); cardYouTube->setSelected (false); repaint(); };
 
-    for (auto* c : { cardYouTube.get(), cardDownload.get(), cardInstagram.get(), cardTikTok.get() })
+    for (auto* c : std::initializer_list<juce::Component*> { cardYouTube.get(), cardDownload.get(),
+                                                             cardInstagram.get(), cardTikTok.get() })
         addAndMakeVisible (*c);
 
     promoSwitch = std::make_unique<ui::ToggleSwitch> (false);
@@ -351,7 +352,7 @@ BeatBridgeEditor::BeatBridgeEditor (BeatBridgeProcessor& p)
     addAndMakeVisible (*stopButton);
 
     // ---- page control index ----------------------------------------------
-    pageControls = {
+    pageControls = std::vector<juce::Component*> {
         liveWave.get(), homeRecord.get(), homeArm.get(),
         reviewBack.get(), reviewAgain.get(), reviewSave.get(), reviewThumb.get(),
         titleEditor.get(), tagsEditor.get(), bpmEditor.get(), reviewPrimary.get(),
@@ -429,30 +430,35 @@ void BeatBridgeEditor::setPage (Page newPage)
 
 void BeatBridgeEditor::applyPageVisibility()
 {
-    for (auto* c : { liveWave.get(), homeRecord.get(), homeArm.get() })
+    for (auto* c : std::initializer_list<juce::Component*> { liveWave.get(), homeRecord.get(), homeArm.get() })
         c->setVisible (page == Page::home);
 
-    for (auto* c : { reviewBack.get(), reviewAgain.get(), reviewSave.get(), reviewThumb.get(),
-                     titleEditor.get(), tagsEditor.get(), bpmEditor.get(), reviewPrimary.get() })
+    for (auto* c : std::initializer_list<juce::Component*> { reviewBack.get(), reviewAgain.get(), reviewSave.get(),
+                                                              reviewThumb.get(), titleEditor.get(), tagsEditor.get(),
+                                                              bpmEditor.get(), reviewPrimary.get() })
         c->setVisible (page == Page::review);
 
-    for (auto* c : { cardYouTube.get(), cardDownload.get(), cardInstagram.get(), cardTikTok.get(),
-                     promoSwitch.get(), captionEditor.get(), whenControl.get(), progressLine.get(),
-                     postCancel.get(), postEdit.get(), postConfirm.get() })
+    for (auto* c : std::initializer_list<juce::Component*> { cardYouTube.get(), cardDownload.get(), cardInstagram.get(),
+                                                              cardTikTok.get(), promoSwitch.get(), captionEditor.get(),
+                                                              whenControl.get(), progressLine.get(), postCancel.get(),
+                                                              postEdit.get(), postConfirm.get() })
         c->setVisible (page == Page::post);
 
-    for (auto* c : { postedThumb.get(), openResult.get(), recordAnother.get(), doneButton.get() })
+    for (auto* c : std::initializer_list<juce::Component*> { postedThumb.get(), openResult.get(),
+                                                              recordAnother.get(), doneButton.get() })
         c->setVisible (page == Page::posted);
 
-    for (auto* c : { clientIdEditor.get(), artistEditor.get(), genreEditor.get(), moodEditor.get(),
-                     ffmpegEditor.get(), browseFfmpeg.get(), chooseOutput.get(),
-                     saveSettingsButton.get(), signInButton.get(), signOutButton.get() })
+    for (auto* c : std::initializer_list<juce::Component*> { clientIdEditor.get(), artistEditor.get(),
+                                                              genreEditor.get(), moodEditor.get(), ffmpegEditor.get(),
+                                                              browseFfmpeg.get(), chooseOutput.get(), saveSettingsButton.get(),
+                                                              signInButton.get(), signOutButton.get() })
         c->setVisible (page == Page::settings);
 
     const bool popoverVisible = popoverOpen || popoverAnim.value() > 0.01f;
 
-    for (auto* c : { switchAudio.get(), switchWaveform.get(), switchCountdown.get(),
-                     popoverList.get(), popoverCancel.get(), popoverRecord.get() })
+    for (auto* c : std::initializer_list<juce::Component*> { switchAudio.get(), switchWaveform.get(),
+                                                              switchCountdown.get(), popoverList.get(),
+                                                              popoverCancel.get(), popoverRecord.get() })
         c->setVisible (popoverVisible);
 
     stopButton->setVisible (proc.getStage() == BeatBridgeProcessor::Stage::recording);
@@ -551,7 +557,8 @@ void BeatBridgeEditor::layoutPage()
         const float top = card.getY() + 46.0f;
         float x = card.getX();
 
-        for (auto* c : { cardYouTube.get(), cardDownload.get(), cardInstagram.get(), cardTikTok.get() })
+        for (auto* c : std::initializer_list<juce::Component*> { cardYouTube.get(), cardDownload.get(),
+                                                                 cardInstagram.get(), cardTikTok.get() })
         {
             c->setBounds ((int) x, (int) top, 108, 92);
             x += 120.0f;
@@ -992,13 +999,13 @@ void BeatBridgeEditor::drawHome (juce::Graphics& g, float alpha, float offsetY)
                  theme::textPrimary, 2.2f);
 
     g.setColour (theme::textSecondary);
-    g.setFont (theme::fonts::get (12.5f, theme::fonts::Weight::semibold));
+    g.setFont (theme::fonts::get (12.5f, theme::fonts::Weight::semiBold));
     g.drawText ("Upload", tile.withHeight (18.0f).withY (tile.getCentreY() + 16.0f).toNearestInt(),
                 juce::Justification::centred, false);
 
     const auto titleRect = juce::Rectangle<float> (card.getX(), tile.getBottom() + 24.0f, card.getWidth(), 30.0f);
     g.setColour (theme::textPrimary);
-    g.setFont (theme::fonts::get (18.0f, theme::fonts::Weight::semibold));
+    g.setFont (theme::fonts::get (18.0f, theme::fonts::Weight::semiBold));
     g.drawText ("Catch the beat straight off your master bus",
                 titleRect.toNearestInt(), juce::Justification::centred, true);
 
@@ -1052,7 +1059,7 @@ void BeatBridgeEditor::drawReview (juce::Graphics& g, float alpha, float offsetY
 
     // Read-outs.
     g.setColour (theme::textPrimary);
-    g.setFont (theme::fonts::get (18.0f, theme::fonts::Weight::semibold));
+    g.setFont (theme::fonts::get (18.0f, theme::fonts::Weight::semiBold));
     g.drawText ("Captured " + timerText(), juce::Rectangle<float> (colX, card.getY() + 22.0f, colW, 22.0f).toNearestInt(),
                 juce::Justification::centredLeft, false);
 
@@ -1077,7 +1084,7 @@ void BeatBridgeEditor::drawReview (juce::Graphics& g, float alpha, float offsetY
     const auto meta = proc.buildMetadata();
     g.setColour (theme::textTertiary);
     g.setFont (theme::fonts::get (11.5f, theme::fonts::Weight::regular));
-    g.drawFittedText (meta.title + "  ·  " + bpm + "  ·  " + key,
+    g.drawFittedText (juce::String (meta.title) + "  ·  " + bpm + "  ·  " + key,
                       juce::Rectangle<float> (colX, card.getBottom() - 74.0f, colW, 18.0f).toNearestInt(),
                       juce::Justification::centredLeft, 1);
 
@@ -1100,7 +1107,7 @@ void BeatBridgeEditor::drawPost (juce::Graphics& g, float alpha, float offsetY)
     const auto card = cardBounds().reduced (20.0f, 20.0f);
 
     g.setColour (theme::textPrimary);
-    g.setFont (theme::fonts::get (18.0f, theme::fonts::Weight::semibold));
+    g.setFont (theme::fonts::get (18.0f, theme::fonts::Weight::semiBold));
     g.drawText ("Post", juce::Rectangle<float> (card.getX(), card.getY(), 200.0f, 22.0f).toNearestInt(),
                 juce::Justification::centredLeft, false);
 
@@ -1166,7 +1173,7 @@ void BeatBridgeEditor::drawPosted (juce::Graphics& g, float alpha, float offsetY
     icons::draw (g, icons::Icon::check, badge, theme::textOnLight, 2.0f);
 
     g.setColour (theme::textPrimary);
-    g.setFont (theme::fonts::get (20.0f, theme::fonts::Weight::semibold));
+    g.setFont (theme::fonts::get (20.0f, theme::fonts::Weight::semiBold));
     g.drawText ("Posted", juce::Rectangle<float> (card.getX(), thumb.getBottom() + 16.0f, card.getWidth(), 26.0f).toNearestInt(),
                 juce::Justification::centred, false);
 
@@ -1182,7 +1189,7 @@ void BeatBridgeEditor::drawPosted (juce::Graphics& g, float alpha, float offsetY
                  { row.getX() + 16.0f, row.getCentreY() - 10.0f, 20.0f, 20.0f }, theme::textSecondary, 1.6f);
 
     g.setColour (theme::textPrimary);
-    g.setFont (theme::fonts::get (13.0f, theme::fonts::Weight::semibold));
+    g.setFont (theme::fonts::get (13.0f, theme::fonts::Weight::semiBold));
     g.drawText (hasVideo ? "YouTube" : "Video file",
                 juce::Rectangle<float> (row.getX() + 48.0f, row.getY() + 10.0f, 200.0f, 16.0f).toNearestInt(),
                 juce::Justification::centredLeft, false);
@@ -1349,7 +1356,7 @@ void BeatBridgeEditor::drawRecordBar (juce::Graphics& g)
 
     // Timer, tabular-ish.
     g.setColour (theme::textPrimary);
-    g.setFont (theme::fonts::get (20.0f, theme::fonts::Weight::semibold));
+    g.setFont (theme::fonts::get (20.0f, theme::fonts::Weight::semiBold));
     g.drawText (timerText(), juce::Rectangle<float> (bar.getX() + 42.0f, bar.getY(), 90.0f, barH).toNearestInt(),
                 juce::Justification::centredLeft, false);
 
