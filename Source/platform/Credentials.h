@@ -15,12 +15,12 @@
 namespace bb::credentials
 {
 /** Stores (or replaces) the token for a service key such as "youtube-refresh". */
-bool save (const juce::String& service, const juce::String& token);
+bool saveToken (const juce::String& service, const juce::String& token);
 
 /** Empty when nothing is stored. */
-juce::String load (const juce::String& service);
+juce::String loadToken (const juce::String& service);
 
-bool remove (const juce::String& service);
+bool removeToken (const juce::String& service);
 
 /** Where the value is kept, for the Settings screen ("Windows Credential Manager"). */
 juce::String describeStorage();

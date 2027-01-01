@@ -5,6 +5,7 @@
 
 #include "youtube/YouTubeClient.h"
 
+#include <juce_cryptography/juce_cryptography.h>
 #include <juce_events/juce_events.h>
 
 #include "platform/Credentials.h"
@@ -75,7 +76,7 @@ juce::String formEncode (const juce::StringPairArray& pairs)
 YouTubeClient::YouTubeClient()
     : juce::Thread ("BeatBridge YouTube auth")
 {
-    refreshToken = credentials::load (refreshKey);
+    refreshToken = credentials::loadToken (refreshKey);
 }
 
 YouTubeClient::~YouTubeClient()
@@ -115,7 +116,7 @@ void YouTubeClient::signOut()
     refreshToken.clear();
     channelTitle.clear();
     accessTokenExpiryMs = 0;
-    credentials::remove (refreshKey);
+    credentials::removeToken (refreshKey);
 }
 
 //==============================================================================
@@ -132,16 +133,16 @@ YouTubeClient::Reply YouTubeClient::send (const juce::String& method,
     if (body.isNotEmpty())
         url = url.withPOSTData (body);
 
+    const auto extraHeaders = headers.size() > 0 ? headerString (headers) : juce::String();
+
     auto options = juce::URL::InputStreamOptions (body.isEmpty() ? juce::URL::ParameterHandling::inAddress
                                                                  : juce::URL::ParameterHandling::inPostData)
                        .withHttpRequestCmd (method)
                        .withConnectionTimeoutMs (timeoutMs)
                        .withNumRedirectsToFollow (5)
                        .withStatusCode (&reply.status)
-                       .withResponseHeaders (&reply.headers);
-
-    if (headers.size() > 0)
-        options = options.withExtraHeaders (headerString (headers));
+                       .withResponseHeaders (&reply.headers)
+                       .withExtraHeaders (extraHeaders);
 
     if (auto stream = url.createInputStream (options))
         reply.body = stream->readEntireStreamAsString();
@@ -419,7 +420,7 @@ juce::String YouTubeClient::signIn (int timeoutSeconds)
     accessTokenExpiryMs = juce::Time::currentTimeMillis() + expiresIn * 1000 - 60000;
 
     if (refreshToken.isNotEmpty())
-        credentials::save (refreshKey, refreshToken);
+        credentials::saveToken (refreshKey, refreshToken);
 
     juce::String ignored;
     fetchChannelTitle (ignored);
@@ -469,7 +470,7 @@ bool YouTubeClient::refreshAccessToken (juce::String& errorOut)
     if (rotated.isNotEmpty() && rotated != refreshToken)
     {
         refreshToken = rotated;
-        credentials::save (refreshKey, refreshToken);
+        credentials::saveToken (refreshKey, refreshToken);
     }
 
     return accessToken.isNotEmpty();

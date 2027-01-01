@@ -653,7 +653,6 @@ void styleEditor (juce::TextEditor& ed, float height, bool multiline)
     ed.setColour (juce::TextEditor::textColourId, theme::textPrimary);
     ed.setColour (juce::TextEditor::highlightColourId, theme::accentBlue.withAlpha (0.35f));
     ed.setColour (juce::TextEditor::highlightedTextColourId, theme::textPrimary);
-    ed.setColour (juce::TextEditor::caretColourId, theme::textPrimary);
     ed.setIndents (12, (int) (height * 0.5f - 9.0f));
     ed.setMultiLine (multiline, multiline);
     ed.setReturnKeyStartsNewLine (multiline);

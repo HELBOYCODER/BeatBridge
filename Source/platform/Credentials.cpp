@@ -16,6 +16,8 @@ namespace bb::credentials
 {
 namespace
 {
+bool runQuietly (const juce::StringArray& command);
+
 constexpr const char* keyPrefix = "BeatBridge/";
 
 juce::String targetName (const juce::String& service)
@@ -61,7 +63,9 @@ void writeLinuxTokens (const juce::StringPairArray& map)
 
     const auto f = linuxTokenFile();
     f.replaceWithText (text);
-    f.setPermissions (juce::File::ReadWritePermissions); // 0600-ish, owner only
+
+    // Best effort 0600 so only this user can read the token file.
+    runQuietly ({ "chmod", "600", f.getFullPathName() });
 }
 #endif
 
@@ -110,21 +114,21 @@ juce::String describeStorage()
    #endif
 }
 
-bool save (const juce::String& service, const juce::String& token)
+bool saveToken (const juce::String& service, const juce::String& token)
 {
     const auto target = targetName (service);
 
    #if JUCE_WINDOWS
     std::wstring targetW = target.toWideCharPointer();
     std::wstring userW = L"BeatBridge";
-    std::wstring tokenW = token.toWideCharPointer();
+    const auto utf8 = token.toRawUTF8();
 
     CREDENTIALW cred {};
     cred.Type = CRED_TYPE_GENERIC;
     cred.TargetName = const_cast<LPWSTR> (targetW.c_str());
     cred.UserName = const_cast<LPWSTR> (userW.c_str());
-    cred.CredentialBlobSize = (DWORD) (tokenW.size() * sizeof (wchar_t));
-    cred.CredentialBlob = (LPBYTE) tokenW.c_str();
+    cred.CredentialBlobSize = (DWORD) token.getNumBytesAsUTF8();
+    cred.CredentialBlob = (LPBYTE) utf8;
     cred.Persist = CRED_PERSIST_LOCAL_MACHINE;
 
     return CredWriteW (&cred, 0) == TRUE;
@@ -144,7 +148,7 @@ bool save (const juce::String& service, const juce::String& token)
    #endif
 }
 
-juce::String load (const juce::String& service)
+juce::String loadToken (const juce::String& service)
 {
     const auto target = targetName (service);
 
@@ -155,9 +159,8 @@ juce::String load (const juce::String& service)
     if (CredReadW (targetW.c_str(), CRED_TYPE_GENERIC, 0, &cred) != TRUE || cred == nullptr)
         return {};
 
-    // The blob is UTF-16.
-    juce::String result ((const juce::juce_wchar*) cred->CredentialBlob,
-                         (int) (cred->CredentialBlobSize / sizeof (wchar_t)));
+    const juce::String result = juce::String::fromUTF8 ((const char*) cred->CredentialBlob,
+                                                        (int) cred->CredentialBlobSize);
     CredFree (cred);
     return result;
 
@@ -178,7 +181,7 @@ juce::String load (const juce::String& service)
    #endif
 }
 
-bool remove (const juce::String& service)
+bool removeToken (const juce::String& service)
 {
     const auto target = targetName (service);
 

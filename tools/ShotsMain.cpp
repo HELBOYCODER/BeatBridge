@@ -80,8 +80,10 @@ int main (int argc, char* argv[])
     if (outDir.getFullPathName().isEmpty())
         outDir = juce::File::getCurrentWorkingDirectory();
 
-    if (! outDir.isAbsolutePath())
-        outDir = juce::File::getCurrentWorkingDirectory().getChildFile (outDir.getFullPathName());
+    const auto path = outDir.getFullPathName();
+
+    if (! (path.startsWithChar ('/') || path.contains (":\\") || path.contains (":/")))
+        outDir = juce::File::getCurrentWorkingDirectory().getChildFile (path);
 
     bb::BeatBridgeProcessor proc;
     proc.prepareToPlay (48000.0, 512);
