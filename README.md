@@ -105,5 +105,5 @@ repository has no effect on the binary.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The bundled Inter typeface is under the SIL Open
-Font License (`Resources/fonts/Inter-LICENSE.txt`).
+MIT — see [LICENSE](LICENSE). Bundled third-party assets (Inter, JUCE) are listed
+in [THIRD_PARTY.md](THIRD_PARTY.md).
