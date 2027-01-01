@@ -112,7 +112,7 @@ private:
     std::unique_ptr<ui::PillButton> openResult, recordAnother, doneButton;
 
     // Settings
-    std::unique_ptr<juce::TextEditor> clientIdEditor, artistEditor, genreEditor, moodEditor, ffmpegEditor;
+    std::unique_ptr<juce::TextEditor> clientIdEditor, artistEditor, genreEditor, moodEditor, ffmpegEditor, outputEditor;
     std::unique_ptr<ui::PillButton> saveSettingsButton, browseFfmpeg, signInButton, signOutButton, chooseOutput;
 
     // Record popover

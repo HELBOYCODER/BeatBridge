@@ -110,7 +110,7 @@ juce::String describeStorage()
    #elif JUCE_MAC
     return "macOS Keychain";
    #else
-    return "local app data (secret-tool when available)";
+    return "a file in your app data folder, readable only by you";
    #endif
 }
 

@@ -235,6 +235,7 @@ public:
     void setCaption (const juce::String& title, const juce::String& sub);
     void setCorner (float r) { corner = r; repaint(); }
     void setShowPlaceholder (bool s) { placeholder = s; repaint(); }
+    void setBadge (bool s) { badge = s; repaint(); }
 
     void paint (juce::Graphics&) override;
 
@@ -243,6 +244,7 @@ private:
     juce::String caption, subCaption;
     float corner = 18.0f;
     bool placeholder = false;
+    bool badge = false;
 };
 
 //==============================================================================

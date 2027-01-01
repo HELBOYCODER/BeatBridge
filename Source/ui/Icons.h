@@ -93,12 +93,10 @@ inline void draw (juce::Graphics& g, Icon icon, juce::Rectangle<float> area, juc
 
         case Icon::community:
             // Headphones.
-            p.addArc (x + s * 0.16f, y + s * 0.16f, s * 0.68f, s * 0.68f,
-                      juce::MathConstants<float>::pi * 1.02f, juce::MathConstants<float>::pi * 1.98f, true);
-            stroke (g, p, colour, strokeWidth);
-            p.clear();
-            p.addRoundedRectangle (x + s * 0.14f, y + s * 0.46f, s * 0.16f, s * 0.28f, s * 0.07f);
-            p.addRoundedRectangle (x + s * 0.70f, y + s * 0.46f, s * 0.16f, s * 0.28f, s * 0.07f);
+            p.addCentredArc (a.getCentreX(), a.getCentreY(), s * 0.32f, s * 0.32f, 0.0f,
+                             juce::MathConstants<float>::pi * 1.05f, juce::MathConstants<float>::pi * 1.95f, true);
+            p.addRoundedRectangle (x + s * 0.14f, y + s * 0.48f, s * 0.15f, s * 0.26f, s * 0.07f);
+            p.addRoundedRectangle (x + s * 0.71f, y + s * 0.48f, s * 0.15f, s * 0.26f, s * 0.07f);
             stroke (g, p, colour, strokeWidth);
             break;
 

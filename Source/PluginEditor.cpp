@@ -268,6 +268,12 @@ BeatBridgeEditor::BeatBridgeEditor (BeatBridgeProcessor& p)
     };
     addAndMakeVisible (*browseFfmpeg);
 
+    outputEditor = std::make_unique<juce::TextEditor>();
+    ui::styleEditor (*outputEditor, 40.0f);
+    outputEditor->setReadOnly (true);
+    outputEditor->setText (proc.getOutputFolder().getFullPathName(), juce::dontSendNotification);
+    addAndMakeVisible (*outputEditor);
+
     chooseOutput = std::make_unique<ui::PillButton> ("Choose", ui::PillButton::Style::secondary);
     chooseOutput->onClick = [this]
     {
@@ -361,7 +367,7 @@ BeatBridgeEditor::BeatBridgeEditor (BeatBridgeProcessor& p)
         postCancel.get(), postEdit.get(), postConfirm.get(),
         postedThumb.get(), openResult.get(), recordAnother.get(), doneButton.get(),
         clientIdEditor.get(), artistEditor.get(), genreEditor.get(), moodEditor.get(),
-        ffmpegEditor.get(), browseFfmpeg.get(), chooseOutput.get(),
+        ffmpegEditor.get(), outputEditor.get(), browseFfmpeg.get(), chooseOutput.get(),
         saveSettingsButton.get(), signInButton.get(), signOutButton.get()
     };
 
@@ -434,8 +440,10 @@ void BeatBridgeEditor::setPage (Page newPage)
 
 void BeatBridgeEditor::applyPageVisibility()
 {
+    const bool homeVisible = page == Page::home && (! popoverOpen || popoverAnim.value() < 0.5f);
+
     for (auto* c : std::initializer_list<juce::Component*> { liveWave.get(), homeRecord.get(), homeArm.get() })
-        c->setVisible (page == Page::home);
+        c->setVisible (homeVisible);
 
     for (auto* c : std::initializer_list<juce::Component*> { reviewBack.get(), reviewAgain.get(), reviewSave.get(),
                                                               reviewThumb.get(), titleEditor.get(), tagsEditor.get(),
@@ -454,8 +462,8 @@ void BeatBridgeEditor::applyPageVisibility()
 
     for (auto* c : std::initializer_list<juce::Component*> { clientIdEditor.get(), artistEditor.get(),
                                                               genreEditor.get(), moodEditor.get(), ffmpegEditor.get(),
-                                                              browseFfmpeg.get(), chooseOutput.get(), saveSettingsButton.get(),
-                                                              signInButton.get(), signOutButton.get() })
+                                                              outputEditor.get(), browseFfmpeg.get(), chooseOutput.get(),
+                                                              saveSettingsButton.get(), signInButton.get(), signOutButton.get() })
         c->setVisible (page == Page::settings);
 
     const bool popoverVisible = popoverOpen || popoverAnim.value() > 0.01f;
@@ -517,17 +525,17 @@ void BeatBridgeEditor::layoutPage()
     {
         const float tile = 168.0f;
         homeTile = juce::Rectangle<float> (tile, tile)
-                       .withCentre ({ card.getCentreX(), card.getY() + 116.0f });
+                       .withCentre ({ card.getCentreX(), card.getY() + 150.0f });
 
-        liveWave->setBounds (juce::Rectangle<float> (card.getCentreX() - 190.0f, card.getY() + 8.0f, 380.0f, 44.0f)
+        liveWave->setBounds (juce::Rectangle<float> (card.getCentreX() - 190.0f, card.getY() + 4.0f, 380.0f, 36.0f)
                                  .toNearestInt());
 
         homeRecord->setBounds (juce::Rectangle<float> (190.0f, 46.0f)
-                                   .withCentre ({ card.getCentreX(), homeTile.getBottom() + 118.0f })
+                                   .withCentre ({ card.getCentreX(), homeTile.getBottom() + 132.0f })
                                    .toNearestInt());
 
         homeArm->setBounds (juce::Rectangle<float> (220.0f, 40.0f)
-                                .withCentre ({ card.getCentreX(), homeTile.getBottom() + 166.0f })
+                                .withCentre ({ card.getCentreX(), homeTile.getBottom() + 180.0f })
                                 .toNearestInt());
     }
 
@@ -538,12 +546,12 @@ void BeatBridgeEditor::layoutPage()
         reviewSave->setBounds ((int) card.getRight() - 96, (int) card.getY() - 6, 96, 40);
         reviewAgain->setBounds ((int) card.getRight() - 96 - 136, (int) card.getY() - 6, 128, 40);
 
-        const float thumbW = 168.0f, thumbH = thumbW * 16.0f / 9.0f;
-        reviewThumb->setBounds (juce::Rectangle<float> (thumbW, thumbH)
-                                    .withPosition (card.getX(), card.getY() + 52.0f)
-                                    .toNearestInt());
+        const float thumbW = 186.0f, thumbH = thumbW * 16.0f / 9.0f;
+        const auto thumb = juce::Rectangle<float> (thumbW, thumbH)
+                               .withCentre ({ card.getX() + thumbW * 0.5f, card.getCentreY() + 6.0f });
+        reviewThumb->setBounds (thumb.toNearestInt());
 
-        const float colX = card.getX() + thumbW + 36.0f;
+        const float colX = card.getX() + thumbW + 40.0f;
         const float colW = juce::jmin (520.0f, card.getRight() - colX);
 
         titleEditor->setBounds ((int) colX, (int) (card.getY() + 110.0f), (int) colW, 42);
@@ -612,6 +620,7 @@ void BeatBridgeEditor::layoutPage()
         clientIdEditor->setBounds ((int) fx, (int) y, (int) fieldW, 40); y += 58.0f;
         ffmpegEditor->setBounds ((int) fx, (int) y, (int) fieldW - 104.0f, 40);
         browseFfmpeg->setBounds ((int) (fx + fieldW - 96.0f), (int) y, 96, 40); y += 58.0f;
+        outputEditor->setBounds ((int) fx, (int) y, (int) fieldW - 104.0f, 40);
         chooseOutput->setBounds ((int) (fx + fieldW - 96.0f), (int) y, 96, 40); y += 70.0f;
 
         signInButton->setBounds ((int) card.getX(), (int) (card.getBottom() - 54.0f), 180, 44);
@@ -750,6 +759,7 @@ void BeatBridgeEditor::updateFromProcessor()
 
             const auto meta = proc.buildMetadata();
             postedThumb->setImage (CoverArt::render ({}, theme::utf8 (meta.title), {}, {}, 360, 640));
+    postedThumb->setBadge (true);
             postedThumb->setCaption ({}, {});
 
             const auto id = proc.getLastVideoId();
@@ -819,6 +829,7 @@ void BeatBridgeEditor::harnessShowState (const juce::String& name)
         reviewThumb->setImage (CoverArt::render ({}, theme::utf8 (meta.title), analysis.bpmText(), analysis.keyText(), 540, 960));
         reviewThumb->setCaption (theme::utf8 (meta.title), analysis.bpmText());
         postedThumb->setImage (CoverArt::render ({}, theme::utf8 (meta.title), {}, {}, 360, 640));
+    postedThumb->setBadge (true);
         postedThumb->setCaption ({}, {});
 
         titleEditor->setText (proc.getTitle(), juce::dontSendNotification);
@@ -836,7 +847,7 @@ void BeatBridgeEditor::harnessShowState (const juce::String& name)
             proc.harnessSetStage (BeatBridgeProcessor::Stage::rendering);
             progressLine->setProgress (-1.0);
 
-            for (int i = 0; i < 12; ++i)
+            for (int i = 0; i < 40; ++i)
                 progressLine->tickFrame (0.02f);
             setPage (Page::post);
         }
@@ -1174,13 +1185,7 @@ void BeatBridgeEditor::drawPosted (juce::Graphics& g, float alpha, float offsetY
     const auto card = cardBounds().reduced (24.0f, 22.0f);
     const auto thumb = postedThumb->getBounds().toFloat();
 
-    // Check badge, fully inside the corner.
-    const auto badge = juce::Rectangle<float> (thumb.getRight() - 24.0f, thumb.getBottom() - 24.0f, 22.0f, 22.0f);
-    g.setColour (theme::windowBg);
-    g.fillEllipse (badge.expanded (2.0f));
-    g.setColour (theme::textPrimary);
-    g.fillEllipse (badge);
-    icons::draw (g, icons::Icon::check, badge.reduced (4.0f), theme::textOnLight, 2.2f);
+    juce::ignoreUnused (thumb);
 
     g.setColour (theme::textPrimary);
     g.setFont (theme::fonts::get (20.0f, theme::fonts::Weight::semiBold));

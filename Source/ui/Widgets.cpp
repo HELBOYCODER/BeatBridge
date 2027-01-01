@@ -624,6 +624,17 @@ void ThumbView::paint (juce::Graphics& g)
         }
     }
 
+    if (badge)
+    {
+        const float d = juce::jmax (16.0f, r.getWidth() * 0.18f);
+        const auto circle = juce::Rectangle<float> (r.getRight() - d - 6.0f, r.getBottom() - d - 6.0f, d, d);
+        g.setColour (theme::windowBg);
+        g.fillEllipse (circle.expanded (2.0f));
+        g.setColour (theme::textPrimary);
+        g.fillEllipse (circle);
+        icons::draw (g, icons::Icon::check, circle.reduced (d * 0.26f), theme::textOnLight, 2.0f);
+    }
+
     if (caption.isNotEmpty() && ! image.isValid())
     {
         auto textR = r.reduced (juce::jmax (8.0f, r.getWidth() * 0.07f));
