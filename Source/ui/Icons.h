@@ -92,11 +92,13 @@ inline void draw (juce::Graphics& g, Icon icon, juce::Rectangle<float> area, juc
             break;
 
         case Icon::community:
-            // Headphones.
-            p.addCentredArc (a.getCentreX(), a.getCentreY(), s * 0.32f, s * 0.32f, 0.0f,
+            // Two people (community).
+            p.addEllipse (x + s * 0.30f, y + s * 0.16f, s * 0.24f, s * 0.24f);
+            p.addCentredArc (a.getCentreX(), a.getCentreY() + s * 0.10f, s * 0.30f, s * 0.24f, 0.0f,
                              juce::MathConstants<float>::pi, juce::MathConstants<float>::twoPi, true);
-            p.addRoundedRectangle (x + s * 0.14f, y + s * 0.48f, s * 0.15f, s * 0.26f, s * 0.07f);
-            p.addRoundedRectangle (x + s * 0.71f, y + s * 0.48f, s * 0.15f, s * 0.26f, s * 0.07f);
+            p.addEllipse (x + s * 0.62f, y + s * 0.24f, s * 0.16f, s * 0.16f);
+            p.startNewSubPath (x + s * 0.80f, y + s * 0.62f);
+            p.quadraticTo (x + s * 0.80f, y + s * 0.44f, x + s * 0.70f, y + s * 0.42f);
             stroke (g, p, colour, strokeWidth);
             break;
 
