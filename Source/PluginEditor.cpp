@@ -366,8 +366,12 @@ BeatBridgeEditor::BeatBridgeEditor (BeatBridgeProcessor& p)
     };
 
     proc.setStatusText ({});
-    setPage (Page::home);
     pageFade.snap (1.0f);
+
+    uiReady = true;
+    applyPageVisibility();
+    resized();
+    repaint();
 
     startTimerHz (60);
 }
@@ -467,6 +471,10 @@ void BeatBridgeEditor::applyPageVisibility()
 //==============================================================================
 void BeatBridgeEditor::resized()
 {
+    // setSize() during construction calls resized() before the children exist.
+    if (! uiReady)
+        return;
+
     layoutRail();
     layoutHeader();
     layoutPage();

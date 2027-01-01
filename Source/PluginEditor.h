@@ -125,6 +125,7 @@ private:
     std::unique_ptr<ui::PillButton> stopButton;
 
     std::vector<juce::Component*> pageControls;
+    bool uiReady = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BeatBridgeEditor)
 };
